@@ -6,3 +6,5 @@ data/*
 .RData
 .Rproj.user/
 !data/history/
+!data/ceiling_calibration.csv
+!data/qe_ceilings.csv

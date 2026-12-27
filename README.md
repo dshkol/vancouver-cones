@@ -15,6 +15,8 @@ Rscript 01_join_parcels.R
 Rscript 02_edge_check.R
 Rscript 03_reform_exposure.R
 Rscript 04_reform_support.R
+Rscript 05_fit_ceilings.R
+Rscript 06_apply_ceilings.R
 ```
 
 ## Data
@@ -32,11 +34,13 @@ Earlier boundaries are listed in the City Archives:
 [2015](https://searcharchives.vancouver.ca/open-data-catalogue-view-cones-october-2015),
 [January 2020](https://searcharchives.vancouver.ca/open-data-catalogue-view-cones-january-2020).
 
-**Gap: heights.** The GeoJSON has no height limits. In a
-[2022 FOI response](https://vancouver.ca/files/cov/2022-236-release.pdf) the City
-said verifiable elevation data does not exist. The
-[Public Views Guidelines](https://guidelines.vancouver.ca/guidelines-public-views.pdf)
-list origin points and view subjects without elevations.
+**Heights.** The open data has no height limits, and a
+[2022 FOI response](https://vancouver.ca/files/cov/2022-236-release.pdf) said
+verifiable elevation data did not exist. However,
+[FOI release 2024-113](https://vancouver.ca/files/cov/2024-113-release1.pdf)
+includes a 2018 staff briefing describing a finished CAD and SketchUp dataset, plus
+the surveyed Queen Elizabeth Park viewpoint elevation (124.60 m). See "Rebuilt
+ceilings" below.
 
 ## First look
 
@@ -74,10 +78,38 @@ Sites of 1,500 m² or more, excluding R1-1, industrial and agricultural zoning:
 - Footprints only: cones whose height changed but whose outline did not are missed,
   so some "still covered" sites may also have gained height.
 
+## Rebuilt ceilings: Queen Elizabeth Park (QE) cones
+
+Each ceiling is modelled as a straight line rising from the viewpoint at 124.60 m.
+
+- **3.2.1** is fitted to limits quoted in eight rezoning reports
+  (`data/ceiling_calibration.csv`). Leave-one-out error: RMSE 1.5 m, maximum 2.9 m.
+- **3.2.2, 3.2.3, 3.2.4** are read off the City's annotated 2016 photo, anchored on
+  3.2.1. Two quoted limits not used in the fit are missed by 0.4 m (3.1) and
+  4.1 m (3.2.3). There is no independent check on 3.2.2 or 3.2.4, and 3.2.4 was
+  amended in 2025, after the photo.
+
+Judgement calls in the calibration data:
+
+- 1450 W Georgia: the report quotes a 146.5 m limit but also says a 149.9 m tower
+  extends 18 m into the cone. Only the second fits a height above grade (131.9 m),
+  so that is used. Uncorrected, this site is a 16 m outlier.
+- 1445 W Georgia: the report misnames the cone that the tower enters.
+- 904 Davie: the limit comes from a search extract; the report itself was not read.
+
+Of the 230 released sites still under a QE cone, 227 have a modelled ceiling. It
+leaves 115 m or less at 74 sites, 115-137 m at 83, and more than 137.2 m (the
+discretionary downtown maximum) at 70.
+
+**Were the repealed cones binding?** Not always. At all four sites where reports
+quote both, the Granville Bridge cones sat about 7 to 21 m above the QE ceiling. Their
+repeal adds nothing there unless a project qualifies to exceed the QE cone under the
+Higher Buildings Policy. Of the 227 sites, 29 were covered only by those cones.
+
 ## Planned design
 
-1. Rebuild each cone's height ceiling from origin point, ground elevation and
-   sightline, and validate it against heights cited in rezoning reports.
+1. Rebuild the ceilings of the repealed and reshaped cones the same way, to get the
+   height each site actually gained (QE cones done).
 2. Measure how much each cone binds: the ceiling against the height otherwise
    achievable on the site.
 3. Use the July 2024 reform, which removed 14 views and amended others, as the main

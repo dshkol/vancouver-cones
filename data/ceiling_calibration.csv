@@ -1,0 +1,11 @@
+site,address,cone,limit_m,lon,lat,basis,source
+richards1310,1300-1320 Richards St,3.2.1,126.8,-123.125938,49.274432,stated limit,https://council.vancouver.ca/20130423/documents/p2.pdf
+richards1317,1317 Richards St / 508 Drake St,3.2.1,125.2,-123.126609,49.274674,building reaches underside,https://council.vancouver.ca/20210518/documents/rr2.pdf
+georgia1450,1450 W Georgia St,3.2.1,131.9,-123.129421,49.289364,149.9 m tower extends in by approx 18 m; the stated 146.5 m only fits as a geodetic elevation,https://council.vancouver.ca/20210921/documents/rr3.pdf
+alberni1444,1444 Alberni St,3.2.1,123.2,-123.129647,49.288744,135.2 m tower extends in by approx 12 m,https://council.vancouver.ca/20180724/documents/p7.pdf
+hornby815,807-819 Hornby St,3.2.1,112.0,-123.122414,49.282584,stated limit,https://council.vancouver.ca/20260714/documents/r27.pdf
+davie904,904-928 Davie St,3.2.1,110.5,-123.128700,49.278400,stated limit (search extract; report not read),https://council.vancouver.ca/20260728/documents/r20.pdf
+broadway888,888 W Broadway (NE corner),3.2.1,98.09,NA,NA,stated limit at NE corner,https://council.vancouver.ca/20241008/documents/rr3.pdf
+granville526,524-526 Granville St,3.2.3,102.0,-123.115140,49.284080,stated limit (approx),https://council.vancouver.ca/20220517/documents/rr5.pdf
+w13th546,546 W 13th Ave,3.1,40.69,-123.116361,49.259250,stated limit (approx),https://council.vancouver.ca/20210622/documents/rr1.pdf
+georgia1445,1445-1455 W Georgia St,3.2.1,136.6,-123.128700,49.289700,156.7 m tower extends in by 66 ft; report misnames the cone,https://council.vancouver.ca/20180710/documents/p3.pdf
