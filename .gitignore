@@ -1,0 +1,7 @@
+data/*
+!data/view-cones.geojson
+!data/view_cones.dwg
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
