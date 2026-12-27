@@ -13,6 +13,8 @@ Needs `curl` and R with `sf` and `data.table`.
 ./00_download.sh
 Rscript 01_join_parcels.R
 Rscript 02_edge_check.R
+Rscript 03_reform_exposure.R
+Rscript 04_reform_support.R
 ```
 
 ## Data
@@ -21,6 +23,7 @@ Rscript 02_edge_check.R
 |---|---|---|
 | View cone footprints (24, 2D) | [view-cones](https://opendata.vancouver.ca/explore/dataset/view-cones/), pulled 2026-12-27 | yes |
 | View cones DWG (contents not yet inspected) | same | yes |
+| View cones before the reform (38) and later snapshots | [Wayback Machine](https://web.archive.org/web/20240203085603/https://opendata.vancouver.ca/explore/dataset/view-cones/download?format=geojson) copies of the same dataset | yes, `data/history/` |
 | Parcel polygons | [property-parcel-polygons](https://opendata.vancouver.ca/explore/dataset/property-parcel-polygons/) | downloaded |
 | 2026 assessments | [property-tax-report](https://opendata.vancouver.ca/explore/dataset/property-tax-report/) | downloaded |
 
@@ -44,6 +47,32 @@ points within 75 m (SE 0.063).
 This is not evidence that the cones are costless. Most edge parcels are low-rise,
 where the ceiling probably does not bind; the comprehensive development sample is
 small and noisy; and assessments are modelled values that may smooth over edges.
+
+## Who did the reform release?
+
+Compares February 2024 (38 cones) with the current file (24). Coordinates in the
+public dataset did not change until after August 2025, so this pools the 2024, 2025
+and 2026 amendments. A site counts as covered if at least 10% of its area is in a cone.
+
+Sites of 1,500 m² or more, excluding R1-1, industrial and agricultural zoning:
+
+| Status | Sites | "Soft" sites* |
+|---|---|---|
+| Released, no cone left | 68 | 37 |
+| Released, only Queen Elizabeth Park cones left | 230 | 81 |
+| Still under another cone | 989 | 473 |
+| Gained a cone | 27 | 8 |
+| Never covered | 2,111 | 1,081 |
+
+\* Not strata, and built before 1990 or with no year recorded.
+
+- Of the 298 released sites, 148 (63 soft) never touched the Cambie St or Creekside
+  cones that were amended again in 2025-26, so they can be tied to 2024 alone.
+- 120 released sites are downtown, against 202 downtown sites still covered.
+- The smallest detectable effect on one-year assessed land value growth is about 5%
+  downtown. That assumes independent sites, so the true figure is larger.
+- Footprints only: cones whose height changed but whose outline did not are missed,
+  so some "still covered" sites may also have gained height.
 
 ## Planned design
 
