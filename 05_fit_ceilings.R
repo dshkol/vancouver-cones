@@ -42,7 +42,8 @@ fit <- nls(px ~ x0 + f * tan(az - a0), start = list(x0 = 1800, f = 4300, a0 = 0)
            control = nls.control(warnOnly = TRUE, maxiter = 200))
 rng <- diff(range(residuals(fit))); f_px <- coef(fit)[["f"]]
 cat(sprintf("\nPhoto focal length %.0f px; edge misfit range %.1f px\n", f_px, rng))
-row <- c("3.2.1" = 460, "3.2.2" = 427, "3.2.3" = 472.5, "3.2.4" = 512.5, "3.1" = 564.5)
+row <- c("3.2.1" = 460, "3.2.2" = 427, "3.2.3" = 472.5, "3.2.4" = 512.5, "3.1" = 564.5,
+         "3.2.4A" = 556)   # 3.2.4A was removed in 2024; no quoted limit to test it against
 k1 <- f[, sum(dist * (ceiling - Z0)) / sum(dist^2)]
 slope <- k1 + (row[["3.2.1"]] - row) / f_px
 print(round(100 * slope, 3))

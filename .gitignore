@@ -8,3 +8,8 @@ data/*
 !data/history/
 !data/ceiling_calibration.csv
 !data/qe_ceilings.csv
+!data/viewpoint_heights.csv
+!data/photo_slopes.csv
+!data/old_ceilings.csv
+!data/old_cone_limits.csv
+!data/reference_buildings.csv

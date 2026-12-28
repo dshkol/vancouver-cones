@@ -71,7 +71,8 @@ Sites of 1,500 m² or more, excluding R1-1, industrial and agricultural zoning:
 \* Not strata, and built before 1990 or with no year recorded.
 
 - Of the 298 released sites, 148 (63 soft) never touched the Cambie St or Creekside
-  cones that were amended again in 2025-26, so they can be tied to 2024 alone.
+  cones that were amended again in 2025-26, so they can be tied to 2024 alone
+  (144 after also excluding view 12.2; see below).
 - 120 released sites are downtown, against 202 downtown sites still covered.
 - The smallest detectable effect on one-year assessed land value growth is about 5%
   downtown. That assumes independent sites, so the true figure is larger.
@@ -86,8 +87,9 @@ Each ceiling is modelled as a straight line rising from the viewpoint at 124.60 
   (`data/ceiling_calibration.csv`). Leave-one-out error: RMSE 1.5 m, maximum 2.9 m.
 - **3.2.2, 3.2.3, 3.2.4** are read off the City's annotated 2016 photo, anchored on
   3.2.1. Two quoted limits not used in the fit are missed by 0.4 m (3.1) and
-  4.1 m (3.2.3). There is no independent check on 3.2.2 or 3.2.4, and 3.2.4 was
-  amended in 2025, after the photo.
+  4.1 m (3.2.3). The 800 Granville rezoning drawings put 3.2.2 at 167.4 m; this model
+  gives 174.3 m, so 3.2.2 may be about 7 m too high. 3.2.4 and 3.2.4A have no
+  independent check, and 3.2.4 was amended in 2025, after the photo.
 
 Judgement calls in the calibration data:
 
@@ -101,15 +103,59 @@ Of the 230 released sites still under a QE cone, 227 have a modelled ceiling. It
 leaves 115 m or less at 74 sites, 115-137 m at 83, and more than 137.2 m (the
 discretionary downtown maximum) at 70.
 
-**Were the repealed cones binding?** Not always. At all four sites where reports
-quote both, the Granville Bridge cones sat about 7 to 21 m above the QE ceiling. Their
-repeal adds nothing there unless a project qualifies to exceed the QE cone under the
-Higher Buildings Policy. Of the 227 sites, 29 were covered only by those cones.
+## Rebuilt ceilings: the old cones
+
+The other pre-reform cones are read off the City's annotated 2016-18 photos in FOI
+release 2024-113 (`07` to `09`). The cone's side edges give the focal length, and
+matching the mountain skyline to a terrain model gives the horizon. Viewpoint heights
+are City figures where published, otherwise the federal 1 m elevation model plus 1.5 m;
+bridge viewpoints use the measured deck. F, G, H and J1.1 use the exact figures in the
+[January 2011 council report](https://council.vancouver.ca/20110120/documents/penv5.pdf).
+
+| Test | Result |
+|---|---|
+| Photo slope against the 2011 report (6 cones) | 0.05 to 0.28 points low for five; 0.51 high for J1.1. 0.3 points is 6 m at 2 km |
+| Height limits quoted in rezoning documents (10) | RMSE 4.0 m; nine within 5.3 m, C1 8.1 m too high |
+| Roofs of the buildings said to set the lower edge (7) | four within about 3 m; A 9 m low; E2.1 15 m high; J1.1 28 m low |
+
+- The roof test is weaker than it looks: "roof" may or may not include the penthouse.
+  For J1.1 the 2011 report and the 2024 report's reference tower simply disagree.
+- The 1300 Richards limit does not say whether B1 or C1 sets it. B1 fits (0.5 m).
+- The search windows for the photo matching were set by eye, and the choice between the
+  two sky detectors was made after seeing early results against known limits. The
+  viewpoint heights were also corrected after the bridge cones missed by 33-40 m.
+  So the quoted limits are not a fully blind test.
+- The new (post-2024) 9.1 is a different cone, so the 400 ft limit quoted for 800
+  Granville is not used.
+
+## Height freed at released sites
+
+Old lowest ceiling against new lowest ceiling, averaged over each site and capped at
+137.2 m above grade (`10_height_gained.R`). The range shifts the photo slopes by -0.25
+and +0.30 points.
+
+| Freed more than 10 m | Sites | Range | Soft sites |
+|---|---|---|---|
+| Downtown (120 released) | 84 | 68-86 | 37 |
+| All (298 released) | 215 | 189-223 | 85 |
+| Downtown, capped at 91.4 m (base limit) | 34 | 34-40 | 21 |
+
+- **Outside downtown the 137.2 m cap is not realistic** (zoning is usually far lower),
+  so read those gains as ceiling removed, not buildable height.
+- Even downtown this is ceiling removed. Zoning, shadow rules and density limits may
+  stop a site from using it.
+- At 72 of the 298 sites the lowest old ceiling was already a QE cone, most of which
+  remain, so the reform freed little or nothing there.
+- Granville Bridge cones did bind in places. They set the lowest old ceiling at 34
+  released sites, and view 12.2 capped the 800 Granville proposal at 260 ft. An earlier
+  version of this file suggested they rarely mattered.
+- View 12.2 was kept in July 2024 and removed later. Allowing for that, 144 released
+  sites (60 soft) can be tied to July 2024 alone, 115 of them freed by more than 10 m.
 
 ## Planned design
 
 1. Rebuild the ceilings of the repealed and reshaped cones the same way, to get the
-   height each site actually gained (QE cones done).
+   height each site actually gained (done).
 2. Measure how much each cone binds: the ceiling against the height otherwise
    achievable on the site.
 3. Use the July 2024 reform, which removed 14 views and amended others, as the main

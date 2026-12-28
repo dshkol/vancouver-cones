@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Fetch parcels, 1 m contours and the 2026 assessment roll from Vancouver Open Data (~230 MB).
 # The small view cone files are committed; pass --refresh-cones to re-pull them.
+# Also fetches the City's annotated photos (FOI release 2024-113) and terrain tiles used
+# by 08_match_photos.R. Needs pdfimages (poppler).
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p data
@@ -17,6 +19,21 @@ get contours1m.geojson "$U/elevation-contour-lines-1-metre-contours/exports/geoj
 get tax26.csv -G "$U/property-tax-report/exports/csv" \
   --data-urlencode "where=report_year='2026'" \
   --data-urlencode "select=pid,legal_type,folio,land_coordinate,zoning_district,zoning_classification,current_land_value,current_improvement_value,previous_land_value,year_built,neighbourhood_code,report_year" & pids+=($!)
+photos() {
+  mkdir -p data/photos
+  get foi-2024-113.pdf "https://web.archive.org/web/2026id_/https://vancouver.ca/files/cov/2024-113-release1.pdf"
+  printf '%s\n' 3 $(seq 41 80) | xargs -P 4 -I{} bash -c \
+    'pdfimages -png -f {} -l {} data/foi-2024-113.pdf "data/photos/p$(printf %02d {})"'
+  find data/photos -name "p*.png" ! -name "*-000.png" -delete   # logos and masks
+}
+tiles() {
+  mkdir -p data/tiles
+  for x in $(seq 320 328); do for y in $(seq 692 700); do
+    echo "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/$x/$y.png -o data/tiles/$x-$y.png"
+  done; done | xargs -P 8 -n 3 curl -fsS --retry 3
+}
+photos & pids+=($!)
+tiles & pids+=($!)
 if [[ "${1:-}" == "--refresh-cones" ]]; then
   get view-cones.geojson "$U/view-cones/exports/geojson" & pids+=($!)
   get view_cones.dwg "$U/view-cones/alternative_exports/view_conesdwg" & pids+=($!)
