@@ -27,7 +27,9 @@ low <- function(cones, shift, skip = "none", who = FALSE) {                  # l
       old$z0[j] + (old$slope_pct[j] + shift * (old$slope_from[j] == "photo")) / 100 *
         sqrt((xy[i, 1] - oxy[j, 1])^2 + (xy[i, 2] - oxy[j, 2])^2) }
     w[i] <- fifelse(v < out[i], c, w[i]); out[i] <- pmin(out[i], v) }; if (who) w else out }
-new <- low(post, 0); G <- s$ground[match(g$id, s$tax_coord)]
+was <- qe[cone == "3.2.4", slope]; qe[cone == "3.2.4", slope := fread("data/current_ceilings.csv")[cone == "3.2.4", slope_pct / 100]]
+new <- low(post, 0); qe[cone == "3.2.4", slope := was]   # 3.2.4 was raised in 2025
+G <- s$ground[match(g$id, s$tax_coord)]
 res <- function(shift, cap, skip = "none") data.table(id = g$id, o = pmax(pmin(low(pre, shift, skip) - G, cap), 0), n = pmin(new - G, cap))[
   is.finite(o), .(old = mean(o), new = mean(n), gain = mean(n - o)), by = id]
 m <- merge(s, res(0, 137.2), by.x = "tax_coord", by.y = "id");

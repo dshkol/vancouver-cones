@@ -14,3 +14,7 @@ data/*
 !data/old_cone_limits.csv
 !data/reference_buildings.csv
 !data/price_assumptions.csv
+!data/current_ceilings.csv
+!data/current_photo_lines.csv
+!data/current_photo_windows.csv
+!data/city_2024_impacts.csv

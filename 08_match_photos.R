@@ -4,18 +4,10 @@
 #
 # Inputs, not committed (see README): data/photos/pNN-000.png, page images from FOI release
 # 2024-113 (pdfimages -png), and data/tiles/x-y.png, AWS terrarium z11 tiles x 320-328, y 692-700.
-# stitch terrarium z11 tiles into one matrix (web mercator)
-xs<-320:328;ys<-692:700
-M<-do.call(rbind,lapply(ys,function(y)do.call(cbind,lapply(xs,function(x){p<-png::readPNG(sprintf("data/tiles/%d-%d.png",x,y))*255;(p[,,1]*256+p[,,2]+p[,,3]/256)-32768}))))
-n<-2^11*256
-elev<-function(lon,lat){px<-(lon+180)/360*n-320*256+.5;s<-sin(lat*pi/180);py<-(.5-log((1+s)/(1-s))/(4*pi))*n-692*256+.5
- i<-floor(py);j<-floor(px);a<-py-i;b<-px-j;ok<-i>=1&j>=1&i<nrow(M)&j<ncol(M);o<-rep(NA_real_,length(lon));i<-i[ok];j<-j[ok];a<-a[ok];b<-b[ok]
- o[ok]<-(1-a)*(1-b)*M[cbind(i,j)]+(1-a)*b*M[cbind(i,j+1)]+a*(1-b)*M[cbind(i+1,j)]+a*b*M[cbind(i+1,j+1)];o}
-sky<-function(lon,lat,z,az){d<-seq(6000,70000,40);sapply(az,function(A){la<-lat+d*cos(A*pi/180)/111250;lo<-lon+d*sin(A*pi/180)/(111320*cos((lat+la)/2*pi/180));e<-elev(lo,la);max((e-z-d^2/(2*6371000)*(1-.13))/d,na.rm=TRUE)})}
+source("skyline.R")
 suppressPackageStartupMessages({library(sf);library(data.table)})
 P<-""
 g<-st_read(paste0(P,"data/history/view-cones_20240203.geojson"),quiet=TRUE);g$id<-trimws(sub("-.*","",g$name))
-az<-function(o,p){dx<-(p[1]-o[1])*cos(mean(c(o[2],p[2]))*pi/180);atan2(dx,p[2]-o[2])*180/pi}
 edges<-function(id){c<-unique(st_coordinates(g[g$id==id,])[,1:2]);if(grepl("^3",id)){o<-c(-123.11243625,49.24215615);k<-c[order(-c[,2])[1:2],]}else{i<-which.min(c[,2]);o<-c[i,];k<-c[-i,]};a<-apply(k,1,function(q)az(o,q));list(o=o,a=sort(a))}
 # page, west edge px (cone id), east edge px (cone id), lines (cone=row)
 J<-list(
@@ -34,25 +26,9 @@ J<-list(
 truth<-c("3.2.1"=.419,"3.2.3"=.051,"3.1"=-1.94,"F1.1"=6.667,"F1.2"=6.949,"F1.3"=5.407,"G1.1"=4.071,"G1.2"=5.384,"J1.1"=5.952)
 WN<-list('44'=c(300,420,1560),'54'=c(300,520,775),'56'=c(420,320,910),'58'=c(380,330,960),'77'=c(90,276,716),'68'=c(400,528,826),'72'=c(400,500,836))
 Z<-fread("data/viewpoint_heights.csv",colClasses=list(character="cone"))
-one<-function(j,det){e1<-edges(j[[2]]);e2<-edges(j[[4]]);o<-e1$o;aw<-e1$a[1];ae<-e2$a[2];z<-if(grepl('^3',j[[2]]))124.6 else Z[cone==j[[2]],z0]
- x<-png::readPNG(sprintf("data/photos/p%02d-000.png",j[[1]]));H<-nrow(x);W<-ncol(x);x1<-j[[3]];x2<-j[[5]]
- # solve f and centre azimuth, principal point at image centre
- h<-function(q){f<-q[1];(atan((x1-W/2)/f)-atan((x2-W/2)/f))*180/pi-(aw-ae)};f<-uniroot(h,c(300,60000))$root
- ac<-aw-atan((x1-W/2)/f)*180/pi
- w0<-WN[[as.character(j[[1]])]];if(is.null(w0))w0<-c(12,x1+4,x2-4);cols<-seq(max(6,w0[2]),min(W-5,w0[3]),by=2);A<-ac+atan((cols-W/2)/f)*180/pi;s<-sky(o[1],o[2],z,A)
- off<-f*s/cos((A-ac)*pi/180)                     # skyline rows above horizon
- r<-x[,,1];gg<-x[,,2];b<-x[,,3]
- yl<-r>.5&gg>.5&b<gg-.12
- lum<-(r+gg+b)/3;rr<-w0[1]+(1:40);med<-function(m)apply(m[rr,],2,median)
- yf<-rbind(yl[-1,],FALSE)|yl|rbind(FALSE,yl[-H,])
- sky0<-if(det=="relative")(sweep(lum,2,med(lum))> -.09&sweep(r,2,med(r))<.28)|yf else
-  ((b>r+(if(j[[1]]==44).03 else .10)&b>(if(j[[1]]==44).78 else .45))|yl)
- top<-vapply(cols,function(cc){v<-!sky0[,cc];n<-stats::filter(as.numeric(v),rep(1/9,9),sides=1);w<-which(n>=.75);w<-w[w>w0[1]];if(length(w))w[1]-7 else NA_real_},0)
- best<-NULL
- for(sx in seq(-30,30,2)){c2<-cols+sx;A2<-ac+atan((c2-W/2)/f)*180/pi;o2<-approx(cols,off,c2,rule=2)$y
-  for(tl in seq(-.02,.02,.002)){h<-top+o2-tl*(cols-W/2);h<-h[is.finite(h)];d<-density(h,bw=1.5,n=4096);i<-which.max(d$y);n<-mean(abs(h-d$x[i])<=4);if(is.null(best)||n>best["s"])best<-c(h=d$x[i],s=n,ratio=d$y[i]/max(d$y[abs(d$x-d$x[i])>15]),tl=tl,sx=sx)}}
- L<-j[[7]];sl<-100*(best["h"]-L)/f
- data.table(page=j[[1]],cone=names(L),f=round(f),horizon=best["h"],H,score=round(best["s"],3),ratio=round(best["ratio"],2),tilt=best["tl"],sx=best["sx"],slope=round(sl,3),truth=truth[names(L)])->out;attr(out,"d")<-list(cols=cols,top=top,off=off,best=best,L=L,W=W);out}
+one<-function(j,det){e1<-edges(j[[2]]);e2<-edges(j[[4]]);z<-if(grepl('^3',j[[2]]))124.6 else Z[cone==j[[2]],z0]
+ x<-png::readPNG(sprintf("data/photos/p%02d-000.png",j[[1]]));L<-j[[7]]
+ fit_photo(x,e1$o,z,e1$a[1],e2$a[2],j[[3]],j[[5]],L,WN[[as.character(j[[1]])]],det,j[[1]]==44)[,`:=`(page=j[[1]],truth=truth[names(L)])]}
 # Two sky detectors. Keep the one with the sharper peak, rejecting fits at the shift bound.
 K<-CJ(i=seq_along(J),det=c("blue","relative"))
 Q<-parallel::mcmapply(function(i,det)one(J[[i]],det)[,detector:=det],K$i,K$det,SIMPLIFY=FALSE,mc.cores=6)

@@ -15,7 +15,8 @@ ground <- vapply(seq_along(pt), function(i) {
   a <- as.numeric(st_distance(pt[i], con[j, ])); o <- head(order(a), 4)
   w <- 1 / pmax(a[o], .5)^2; sum(w * con$elevation[j][o]) / sum(w) }, 0)
 
-qe <- fread("data/qe_ceilings.csv")
+qe <- fread("data/qe_ceilings.csv", colClasses = list(character = "cone"))
+qe[cone == "3.2.4", slope := fread("data/current_ceilings.csv")[cone == "3.2.4", slope_pct / 100]]   # raised in 2025
 post <- rd("data/view-cones.geojson"); post <- post[grepl("^3\\.", post$view_number), ]
 o <- st_transform(st_sfc(st_point(c(-123.11243625254127, 49.242156152884434)), crs = 4326), 26910)
 dist <- as.numeric(st_distance(pt, o))

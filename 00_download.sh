@@ -2,7 +2,8 @@
 # Fetch parcels, 1 m contours and the 2026 assessment roll from Vancouver Open Data (~230 MB).
 # The small view cone files are committed; pass --refresh-cones to re-pull them.
 # Also fetches the City's annotated photos (FOI release 2024-113) and terrain tiles used
-# by 08_match_photos.R. Needs pdfimages (poppler).
+# by 08_match_photos.R, and the current view photos used by 12_current_ceilings.R.
+# Needs pdfimages (poppler), and sips (macOS) or magick to convert JPEGs.
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p data
@@ -27,6 +28,21 @@ photos() {
     'pdfimages -png -f {} -l {} data/foi-2024-113.pdf "data/photos/p$(printf %02d {})"'
   find data/photos -name "p*.png" ! -name "*-000.png" -delete   # logos and masks
 }
+current_photos() { # one at a time: the archive limits bursts
+  mkdir -p data/photos_current
+  local f n
+  for f in cambie-street-view-9.png cambie-street-view-photo-9.2.png clinton-park-view.jpg qe-view-cone-3.jpg \
+    view-cone-{10,20,21,22,27.1,27.2,3.2.1.,a,b1,b2,d,e,g1,g2,h,j-1-and-2,qe-3.2.4}.jpg; do
+    n=data/photos_current/${f%.*}
+    [[ -s $n.png ]] && continue
+    curl -fsSL --compressed --retry 3 --retry-delay 5 -o "$n.part" \
+      "https://web.archive.org/web/2026id_/https://vancouver.ca/images/cov/content/$f"
+    if [[ $f == *.png ]]; then mv "$n.part" "$n.png"
+    elif command -v sips >/dev/null; then sips -s format png "$n.part" --out "$n.png" >/dev/null && rm "$n.part"
+    else magick "jpg:$n.part" "$n.png" && rm "$n.part"; fi
+    sleep 1.5
+  done
+}
 tiles() {
   mkdir -p data/tiles
   for x in $(seq 320 328); do for y in $(seq 692 700); do
@@ -34,6 +50,7 @@ tiles() {
   done; done | xargs -P 8 -n 3 curl -fsS --retry 3
 }
 photos & pids+=($!)
+current_photos & pids+=($!)
 tiles & pids+=($!)
 if [[ "${1:-}" == "--refresh-cones" ]]; then
   get view-cones.geojson "$U/view-cones/exports/geojson" & pids+=($!)

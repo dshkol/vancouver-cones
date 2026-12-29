@@ -3,11 +3,13 @@
 What do Vancouver's protected view cones implicitly cost? An early-stage attempt
 to value the policy from the development capacity it forgoes.
 
-**Status:** exploratory. There is no cost estimate yet.
+**Status:** exploratory. There is a first, upper-end screen of the cost of the cones
+still in place (see "What the current cones hold back"). It is not a finished estimate.
 
 ## Run
 
-Needs `curl` and R with `sf` and `data.table`.
+Needs `curl`, `pdfimages` (poppler), `sips` (macOS) or ImageMagick, and R with `sf`,
+`data.table`, `terra` and `png`. `skyline.R` is shared by `08` and `12`.
 
 ```bash
 ./00_download.sh
@@ -16,7 +18,15 @@ Rscript 02_edge_check.R
 Rscript 03_reform_exposure.R
 Rscript 04_reform_support.R
 Rscript 05_fit_ceilings.R
+Rscript 07_viewpoint_heights.R
+Rscript 08_match_photos.R
+Rscript 09_test_old_ceilings.R
+Rscript 12_current_ceilings.R       # before 06 and 10, which use its 3.2.4
 Rscript 06_apply_ceilings.R
+Rscript 10_height_gained.R
+Rscript 11_dollar_value.R
+Rscript 13_test_current_ceilings.R
+Rscript 14_height_held_back.R
 ```
 
 ## Data
@@ -94,7 +104,8 @@ Each ceiling is modelled as a straight line rising from the viewpoint at 124.60 
   3.2.1. Two quoted limits not used in the fit are missed by 0.4 m (3.1) and
   4.1 m (3.2.3). The 800 Granville rezoning drawings put 3.2.2 at 167.4 m; this model
   gives 174.3 m, so 3.2.2 may be about 7 m too high. 3.2.4 and 3.2.4A have no
-  independent check, and 3.2.4 was amended in 2025, after the photo.
+  independent check. 3.2.4 was raised in 2025 to line up with 3.2.3; results for
+  today's cones use the raised line.
 
 Judgement calls in the calibration data:
 
@@ -105,7 +116,7 @@ Judgement calls in the calibration data:
 - 904 Davie: the limit comes from a search extract; the report itself was not read.
 
 Of the 174 released sites still under a QE cone, 171 have a modelled ceiling. It
-leaves 115 m or less at 60 sites, 115-137 m at 65, and more than 137.2 m (the
+leaves 115 m or less at 56 sites, 115-137 m at 69, and more than 137.2 m (the
 discretionary downtown maximum) at 46.
 
 ## Rebuilt ceilings: the old cones
@@ -142,8 +153,8 @@ and +0.30 points.
 | Freed more than 10 m | Sites | Range | Soft sites |
 |---|---|---|---|
 | Downtown (177 released) | 114 | 100-120 | 46 |
-| All (236 released) | 171 | 157-177 | 78 |
-| Downtown, capped at 91.4 m (base limit) | 43 | 34-57 | 23 |
+| All (236 released) | 172 | 158-178 | 79 |
+| Downtown, capped at 91.4 m (base limit) | 44 | 35-58 | 23 |
 
 - **Outside downtown the 137.2 m cap is not realistic** (zoning is usually far lower),
   so read those gains as ceiling removed, not buildable height.
@@ -154,7 +165,7 @@ and +0.30 points.
 - Granville Bridge cones did bind in places. They set the lowest old ceiling at 31
   released sites, and view 12.2 capped the 800 Granville proposal at 260 ft. An earlier
   version of this file suggested they rarely mattered.
-- Of the 125 sites tied to July 2024 alone, 101 were freed by more than 10 m.
+- Of the 125 sites tied to July 2024 alone, 102 were freed by more than 10 m.
 
 ## First dollar estimate
 
@@ -194,8 +205,70 @@ imply these values for one extra sq ft, before land and after a 15% profit:
 - About 0.7 of the 3.6 million sq ft is on sites with no recorded building year, which
   "soft" includes and which may already be redeveloped. Another 0.3 is in heritage
   zones, where full towers are unlikely. (The two groups may overlap.)
-- This covers only the height that was released. The cost of the cones still in place,
-  which is the main question, is not estimated yet.
+- This covers only the height that was released. The next two sections cover the cones
+  still in place.
+
+## Rebuilt ceilings: the current cones
+
+`12_current_ceilings.R` applies the same photo method to the 2023-26 photos on the City's
+public view pages. Published figures are used for G1, G2 and H, and the calibrated Queen
+Elizabeth Park lines for 3.2.1 to 3.2.4. View K looks south, away from the mountains, so
+it is anchored on City Hall's roof.
+
+| Test | Result |
+|---|---|
+| New photo against 2016-18 photo, cones that did not change (A, B1, B2, D, E, 10, G1, G2) | within 0.17 points |
+| City's July 2024 average height change, five views removed outright | RMSE 3.7 m |
+| Same, eight views that were amended | RMSE 14.2 m |
+
+- **The amended views do not reproduce well.** The largest misses are A (-33 m), E2 (-19 m)
+  and 22 (-9 m), and the modelled area is often several times the City's. For A and E2 the
+  areas agree if the City counted only land that left the view, but the heights are then
+  17-18 m too high. How the City averaged is not documented, so the cause is unresolved.
+- That test measures *change*, and the well-matched half mostly tests the old ceilings. The
+  current ceilings rest mainly on the photo method, and no recent quoted height limit
+  outside Queen Elizabeth Park has been found to check them.
+- Weak photo matches: 9.1, 27.2, J1 and J2 (small or low-resolution photos). Two photos of
+  3.2.1 differ by 0.4 points, more than the 0.25-0.30 used as the error range below.
+- **Cone H is contradictory.** The City lists no change since 2010, but its photos since
+  2023 draw the line about 1.8 points higher than its 2016 photo and published figures. The
+  published figures are used.
+
+## What the current cones hold back
+
+`14_height_held_back.R` compares the tower floor area possible with no cones against the
+area possible under them, on 287 soft downtown sites still covered. It uses the same tower
+rules, prices and 137.2 m cap as the released-height estimate. **It is an upper-end screen,
+not a forecast.**
+
+| Case | Sites held back | Floor area (million sq ft) | At $85 per sq ft |
+|---|---|---|---|
+| Central | 229 | 25.9 | $2.2B |
+| **Sites under 1 ha only** | 209 | 15.5 | $1.3B |
+| Ceilings 0.25 points lower / 0.30 higher | 237 / 221 | 27.8 / 24.2 | $2.4B / $2.1B |
+| Floor plate 510 / 697 m² | 226 / 231 | 21.7 / 30.4 | $1.8B / $2.6B |
+| Density capped at 10 FSR | 72 | 6.7 | $573M |
+| Height capped at 91.4 m | 38 | 3.2 | $271M |
+| Height capped at 200 m (illustrative) | 282 | 102.1 | $8.7B |
+| H as drawn since 2023 | 229 | 25.5 | $2.2B |
+
+- **The height cap decides the answer.** Half of these sites already have 119 m or more
+  under the cones. If 91.4 m is the real limit the cones hardly bind; if towers could go
+  much higher they bind almost everywhere.
+- **The price matters as much.** With 20% social housing (about $21 per sq ft) the central
+  case is $544M, and at the City consultant's 2026 finding that no concrete tower is
+  viable, close to zero today.
+- **The under-1 ha case is the better guide.** The largest sites include BC Place, Science
+  World, St. Paul's Hospital and civic theatres, which are not ordinary tower sites. That
+  case was added after seeing them, and it also drops some real development land.
+- Ten sites hold 34% of the central total. 7.2 million sq ft is on sites with no recorded
+  building year, which may already be redeveloped.
+- Taken one at a time, 3.2.1 (5.1 million sq ft) and 3.2.3 (4.4) hold back the most,
+  followed by view 20 (2.9). View E's 1.9 comes from two sites. These do not add up to
+  the total, because many sites lie under more than one cone.
+- Heritage zoning, shadow rules, flight paths and existing leases are ignored, and all of
+  them would lower the figures. A sale of this much floor area would also push the price
+  down.
 
 ## Planned design
 
@@ -207,7 +280,7 @@ imply these values for one extra sq ft, before land and after a 15% profit:
    test, with the edge design as a cross-check. The Broadway Plan and other
    concurrent upzoning are the main confounders.
 4. Convert lost buildable area to dollars using land value per buildable area (first
-   pass done for released height; the remaining cones are next).
+   pass done for released and remaining height).
 
 This would measure the policy's cost, not willingness to pay for the views.
 
