@@ -1,0 +1,5 @@
+use,revenue_low,revenue_high,cost_low,cost_high,saleable_share,market_share,source
+Rental tower (20% below-market),1085,1110,720,740,0.85,1,council 20260714 r4 exhibits 14-15
+Strata tower (20% social),1500,1675,870,965,0.85,0.8,council 20260714 r4 exhibits 14-15
+Strata tower (no social requirement),1500,1675,870,965,0.85,1,same figures; hypothetical case
+Office,900,1040,900,910,0.9,1,council 20260714 r4 exhibits 18-19

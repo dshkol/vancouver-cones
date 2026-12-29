@@ -32,7 +32,6 @@ res <- function(shift, cap, skip = "none") data.table(id = g$id, o = pmax(pmin(l
   is.finite(o), .(old = mean(o), new = mean(n), gain = mean(n - o)), by = id]
 m <- merge(s, res(0, 137.2), by.x = "tax_coord", by.y = "id");
 r91 <- res(0, 91.4); m[, gain91 := r91$gain[match(tax_coord, r91$id)]]
-m[, downtown := zd %in% c("DD", "FCCDD", "BCPED", "CWD", "HA-1", "HA-1A", "HA-2", "HA-3")]
 cat("Sites modelled:", nrow(m), "of", nrow(s), "\n\nMetres freed (site average), by cap and slope error\n")
 for (cap in CAPS) for (sh in c(-.25, 0, .3)) { r <- res(sh, cap); r <- merge(r, m[, .(id = tax_coord, soft, area, downtown)], by = "id")
   cat(sprintf("cap %5.1f shift %+.2f: median %4.1f  mean %4.1f | >3 m: %d (soft %d) | >10 m: %d (soft %d) | downtown >10 m: %d (soft %d)\n", cap, sh, median(r$gain), mean(r$gain),
@@ -50,3 +49,4 @@ a <- late("^(9\\.|J1)"); b <- late("^(9\\.|J1|12\\.2)")
 cat("\nTied to July 2024 alone:", s[!tax_coord %in% a, .N], "| also treating 12.2 as a later removal:", s[!tax_coord %in% b, .N],
     "(soft", s[!tax_coord %in% b, sum(soft)], ") | of those, >10 m freed:", m[!tax_coord %in% b & gain > 10, .N], "\n")
 saveRDS(m, "data/height_gained.rds")
+saveRDS(list(id = g$id, new = new - G, old = lapply(c(low = -.25, mid = 0, high = .3), function(h) low(pre, h) - G)), "data/cells.rds")   # 8 m grid, m above grade

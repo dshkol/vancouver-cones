@@ -36,6 +36,18 @@ val <- tax[, .(land = sum(as.numeric(current_land_value), na.rm = TRUE),
                built = suppressWarnings(max(as.numeric(year_built), na.rm = TRUE)),
                zc = zoning_classification[1], zd = zoning_district[1]), by = land_coordinate]
 d <- merge(s, val, by.x = "tax_coord", by.y = "land_coordinate")
+# One row per piece of land: air parcels and similar share a polygon, so merge them.
+xy <- st_coordinates(st_centroid(st_geometry(parcels)))
+at <- data.table(tax_coord = parcels$tax_coord, x = xy[, 1], y = xy[, 2])[!duplicated(tax_coord)]
+d <- merge(d, at, by = "tax_coord"); n0 <- nrow(d)
+d <- d[order(-land), .(tax_coord = tax_coord[1], pre_oth = any(pre_oth), pre_qe = any(pre_qe),
+  post_oth = any(post_oth), post_qe = any(post_qe), land = sum(land), prev = sum(prev),
+  strata = any(strata), built = max(built), zc = zc[1], zd = zd[1], x = x[1], y = y[1]),
+  by = .(loc = paste(round(x), round(y)), area = round(area))]
+cat("Stacked records merged:", n0 - nrow(d), "\n")
+la <- rd("data/local_areas.geojson")
+d[, la := la$name[st_nearest_feature(st_as_sf(d, coords = c("x", "y"), crs = 26910), la)]]
+d[, downtown := la %in% c("Downtown", "West End")]
 d[, status := fcase(
   !pre_oth & !pre_qe & !post_oth & !post_qe, "never covered",
   (pre_oth | pre_qe) & !post_oth & !post_qe, "released: no cone left",

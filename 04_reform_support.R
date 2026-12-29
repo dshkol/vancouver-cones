@@ -14,7 +14,6 @@ cat("Released sites:", d[, sum(released)],
     "| attributable to 2024 alone:", d[released & !tax_coord %in% tl, .N],
     "| of those, soft:", d[released & soft & !tax_coord %in% tl, .N], "\n\n")
 
-d[, downtown := zd %in% c("DD", "FCCDD", "BCPED", "CWD", "HA-1", "HA-1A", "HA-2", "HA-3")]
 print(dcast(d, status ~ downtown, value.var = "soft",
             fun.aggregate = list(length, sum)))
 

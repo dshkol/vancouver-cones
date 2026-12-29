@@ -44,9 +44,9 @@ ceilings" below.
 
 ## First look
 
-About 14,500 sites (16%) touch a cone, representing $108B of $367B in assessed land
-value. There is no clear jump in land value per m² at cone edges: -0.047 log
-points within 75 m (SE 0.063).
+About 14,300 sites (15%) touch a cone, representing $108B of $367B in assessed land
+value. There is no clear jump in land value per m² at cone edges: -0.039 log
+points within 75 m (SE 0.060).
 
 This is not evidence that the cones are costless. Most edge parcels are low-rise,
 where the ceiling probably does not bind; the comprehensive development sample is
@@ -62,20 +62,25 @@ Sites of 1,500 m² or more, excluding R1-1, industrial and agricultural zoning:
 
 | Status | Sites | "Soft" sites* |
 |---|---|---|
-| Released, no cone left | 68 | 37 |
-| Released, only Queen Elizabeth Park cones left | 230 | 81 |
-| Still under another cone | 989 | 473 |
-| Gained a cone | 27 | 8 |
-| Never covered | 2,111 | 1,081 |
+| Released, no cone left | 62 | 35 |
+| Released, only Queen Elizabeth Park cones left | 174 | 73 |
+| Still under another cone | 866 | 452 |
+| Gained a cone | 20 | 8 |
+| Never covered | 2,015 | 1,064 |
 
 \* Not strata, and built before 1990 or with no year recorded.
 
-- Of the 298 released sites, 148 (63 soft) never touched the Cambie St or Creekside
-  cones that were amended again in 2025-26, so they can be tied to 2024 alone
-  (144 after also excluding view 12.2; see below).
-- 120 released sites are downtown, against 202 downtown sites still covered.
-- The smallest detectable effect on one-year assessed land value growth is about 5%
-  downtown. That assumes independent sites, so the true figure is larger.
+- Of the 236 released sites, 129 (59 soft) never touched the Cambie St or Creekside
+  cones that were amended again in 2025-26. Also excluding view 12.2, which was kept in
+  July 2024 and removed later, 125 (56 soft) can be tied to July 2024 alone.
+- 177 released sites are downtown (the Downtown and West End local areas), against 447
+  downtown sites still covered.
+- The smallest detectable effect on one-year assessed land value growth is about 3%
+  downtown, or 5% for soft sites. That assumes independent sites, so the true figures
+  are larger.
+- **Correction (December 27, 2026):** earlier versions counted stacked records such as
+  air parcels as separate sites (298 instead of 236 released), and defined downtown by
+  a list of zones that included the south shore of False Creek and left out downtown CD-1 sites.
 - Footprints only: cones whose height changed but whose outline did not are missed,
   so some "still covered" sites may also have gained height.
 
@@ -99,9 +104,9 @@ Judgement calls in the calibration data:
 - 1445 W Georgia: the report misnames the cone that the tower enters.
 - 904 Davie: the limit comes from a search extract; the report itself was not read.
 
-Of the 230 released sites still under a QE cone, 227 have a modelled ceiling. It
-leaves 115 m or less at 74 sites, 115-137 m at 83, and more than 137.2 m (the
-discretionary downtown maximum) at 70.
+Of the 174 released sites still under a QE cone, 171 have a modelled ceiling. It
+leaves 115 m or less at 60 sites, 115-137 m at 65, and more than 137.2 m (the
+discretionary downtown maximum) at 46.
 
 ## Rebuilt ceilings: the old cones
 
@@ -136,21 +141,61 @@ and +0.30 points.
 
 | Freed more than 10 m | Sites | Range | Soft sites |
 |---|---|---|---|
-| Downtown (120 released) | 84 | 68-86 | 37 |
-| All (298 released) | 215 | 189-223 | 85 |
-| Downtown, capped at 91.4 m (base limit) | 34 | 34-40 | 21 |
+| Downtown (177 released) | 114 | 100-120 | 46 |
+| All (236 released) | 171 | 157-177 | 78 |
+| Downtown, capped at 91.4 m (base limit) | 43 | 34-57 | 23 |
 
 - **Outside downtown the 137.2 m cap is not realistic** (zoning is usually far lower),
   so read those gains as ceiling removed, not buildable height.
 - Even downtown this is ceiling removed. Zoning, shadow rules and density limits may
   stop a site from using it.
-- At 72 of the 298 sites the lowest old ceiling was already a QE cone, most of which
+- At 56 of the 236 sites the lowest old ceiling was already a QE cone, most of which
   remain, so the reform freed little or nothing there.
-- Granville Bridge cones did bind in places. They set the lowest old ceiling at 34
+- Granville Bridge cones did bind in places. They set the lowest old ceiling at 31
   released sites, and view 12.2 capped the 800 Granville proposal at 260 ft. An earlier
   version of this file suggested they rarely mattered.
-- View 12.2 was kept in July 2024 and removed later. Allowing for that, 144 released
-  sites (60 soft) can be tied to July 2024 alone, 115 of them freed by more than 10 m.
+- Of the 125 sites tied to July 2024 alone, 101 were freed by more than 10 m.
+
+## First dollar estimate
+
+`11_dollar_value.R` turns freed height into extra tower floors on soft downtown sites
+and prices the floor area. **This is an upper-end screen, not a forecast.** It assumes
+the cone was what limited each tower and that rezoning would allow the full height.
+
+| Case | Soft sites gaining | Extra floor area (million sq ft) | Value at $85 per sq ft |
+|---|---|---|---|
+| Central | 38 | 3.6 | $304M |
+| Old ceilings 0.25 points lower / 0.30 higher | 49 / 34 | 4.3 / 3.0 | $366M / $255M |
+| Floor plate 510 / 697 m² (central 604) | 38 / 41 | 3.0 / 4.2 | $256M / $358M |
+| Density capped at 10 FSR | 26 | 1.4 | $122M |
+| Height capped at 91.4 m | 19 | 0.9 | $73M |
+
+**The price matters more than the geometry.** The $85 is the rate the City charged
+downtown in 2025 for heritage bonus density
+([May 2026 report](https://council.vancouver.ca/20260505/documents/rr1.pdf)). The same
+report recommends removing it because the Vancouver Charter no longer permits it, and
+says the higher bonus rates are not supportable alongside the new amenity charge. The revenue and cost figures in the City's
+[July 2026 consultant study](https://council.vancouver.ca/20260714/documents/r4.pdf)
+imply these values for one extra sq ft, before land and after a 15% profit:
+
+| Use | $ per sq ft | Central total |
+|---|---|---|
+| Office | below zero | $0 |
+| Strata tower, 20% social housing | 17-25 | $75M |
+| Rental tower, 20% below-market | 80-82 | about $290M |
+| Strata tower, no social housing (hypothetical) | 239-273 | $915M |
+
+- The same study found **no concrete tower scenario viable in 2026**. Today the freed
+  height is mostly an option on a better market, so its cash value now may be near zero.
+- The saleable share of floor area (85%, office 90%), one tower per 2,400 m² of site
+  and 2.9 m floors are assumptions made here.
+- The result is concentrated: ten sites hold about half of the extra floor area. At the
+  median gaining site the new ceiling implies about 12 FSR.
+- About 0.7 of the 3.6 million sq ft is on sites with no recorded building year, which
+  "soft" includes and which may already be redeveloped. Another 0.3 is in heritage
+  zones, where full towers are unlikely. (The two groups may overlap.)
+- This covers only the height that was released. The cost of the cones still in place,
+  which is the main question, is not estimated yet.
 
 ## Planned design
 
@@ -161,7 +206,8 @@ and +0.30 points.
 3. Use the July 2024 reform, which removed 14 views and amended others, as the main
    test, with the edge design as a cross-check. The Broadway Plan and other
    concurrent upzoning are the main confounders.
-4. Convert lost buildable area to dollars using land value per buildable area.
+4. Convert lost buildable area to dollars using land value per buildable area (first
+   pass done for released height; the remaining cones are next).
 
 This would measure the policy's cost, not willingness to pay for the views.
 

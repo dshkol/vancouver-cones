@@ -13,3 +13,4 @@ data/*
 !data/old_ceilings.csv
 !data/old_cone_limits.csv
 !data/reference_buildings.csv
+!data/price_assumptions.csv
